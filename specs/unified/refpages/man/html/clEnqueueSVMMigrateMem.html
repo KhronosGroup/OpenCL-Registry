@@ -767,7 +767,7 @@ li > p > a[id^="VUID-"].link:hover { color: black; }
 <h1>clEnqueueSVMMigrateMem(3) Manual Page</h1>
 <h2 id="_name">Name</h2>
 <div class="sectionbody">
-<p>clEnqueueSVMMigrateMem - Enqueues a command to indicate which device a set of ranges of SVM allocations should be associated with.</p>
+<p>clEnqueueSVMMigrateMem - Enqueues a command to migrate a set of memory regions to the host or a device.</p>
 </div>
 </div>
 <div id="content">
@@ -775,8 +775,8 @@ li > p > a[id^="VUID-"].link:hover { color: black; }
 <h2 id="_c_specification"><a class="anchor" href="#_c_specification"></a>C Specification</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>To enqueue a command to indicate which device a set of ranges of SVM
-allocations should be associated with, call the function</p>
+<p>To enqueue a command to migrate a set of memory regions to the host or a device,
+call the function</p>
 </div>
 <div id="clEnqueueSVMMigrateMem" class="listingblock">
 <div class="content">
@@ -813,8 +813,8 @@ cl_int clEnqueueSVMMigrateMem(
 <ul>
 <li>
 <p><em>command_queue</em> is a valid host command-queue.
-The specified set of allocation ranges will be migrated to the OpenCL device
-associated with <em>command_queue</em>.</p>
+The specified set of allocation ranges will be migrated to the host or the
+OpenCL device associated with <em>command_queue</em> depending on <em>flags</em>.</p>
 </li>
 <li>
 <p><em>num_svm_pointers</em> is the number of pointers in the specified <em>svm_pointers</em>
@@ -822,18 +822,21 @@ array, and the number of sizes in the <em>sizes</em> array, if <em>sizes</em> is
 <code>NULL</code>.</p>
 </li>
 <li>
-<p><em>svm_pointers</em> is a pointer to an array of pointers.
+<p><em>svm_pointers</em> is a pointer to an array of pointers describing memory to be
+migrated.
 Each pointer in this array must be within an allocation produced by a call
-to <strong>clSVMAlloc</strong>.</p>
+to <strong>clSVMAlloc</strong>.
+If the memory being migrated is accessed by the host or freed before the
+memory migration command is complete, behavior is undefined.</p>
 </li>
 <li>
 <p><em>sizes</em> is an array of sizes.
 The pair <em>svm_pointers</em>[i] and <em>sizes</em>[i] together define the starting
 address and number of bytes in a range to be migrated.
 <em>sizes</em> may be <code>NULL</code> indicating that every allocation containing any
-<em>svm_pointer</em>[i] is to be migrated.
+<em>svm_pointers</em>[i] is to be migrated.
 Also, if <em>sizes</em>[i] is zero, then the entire allocation containing
-<em>svm_pointer</em>[i] is migrated.</p>
+<em>svm_pointers</em>[i] is migrated.</p>
 </li>
 <li>
 <p><em>flags</em> is a bit-field that is used to specify migration options.
@@ -871,17 +874,6 @@ to an element of the <em>event_wait_list</em> array.</p>
 <div class="sect1">
 <h2 id="_description"><a class="anchor" href="#_description"></a>Description</h2>
 <div class="sectionbody">
-<div class="paragraph">
-<p>Once the event returned by <strong>clEnqueueSVMMigrateMem</strong> has become <code>CL_COMPLETE</code>,
-the ranges specified by svm pointers and sizes have been successfully
-migrated to the device associated with command-queue.</p>
-</div>
-<div class="paragraph">
-<p>The user is responsible for managing the event dependencies associated with
-this command in order to avoid overlapping access to SVM allocations.
-Improperly specified event dependencies passed to <strong>clEnqueueSVMMigrateMem</strong>
-could result in undefined results.</p>
-</div>
 <div class="paragraph">
 <p><strong>clEnqueueSVMMigrateMem</strong> returns <code>CL_SUCCESS</code> if the function is executed
 successfully.

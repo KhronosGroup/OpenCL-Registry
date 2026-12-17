@@ -825,15 +825,9 @@ same.</p>
 <p><em>pattern</em> is a pointer to the data pattern of size <em>pattern_size</em> in bytes.
 <em>pattern</em> will be used to fill a region in <em>buffer</em> starting at <em>offset</em> and
 is <em>size</em> bytes in size.
-The data pattern must be a scalar or vector integer or floating-point data
-type supported by OpenCL as described in <a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_API.html#scalar-data-types" target="_blank" rel="noopener">Shared
-Application Scalar Data Types</a> and <a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_API.html#vector-data-types" target="_blank" rel="noopener">Supported
-Application Vector Data Types</a>.
-For example, if <em>buffer</em> is to be filled with a pattern of <code>float4</code> values,
-then <em>pattern</em> will be a pointer to a <code>cl_float4</code> value and <em>pattern_size</em>
-will be <code>sizeof(cl_float4)</code>.
-The maximum value of <em>pattern_size</em> is the size of the largest integer or
-floating-point vector data type supported by the OpenCL device.
+<em>pattern_size</em> must be a power of two and the maximum value of
+<em>pattern_size</em> is the size of the largest integer or floating-point vector
+data type supported by the OpenCL device.
 The memory associated with <em>pattern</em> can be reused or freed after the
 function returns.</p>
 </li>

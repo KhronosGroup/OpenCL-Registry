@@ -998,9 +998,14 @@ device except for the following queries:</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>MAX_<wbr>MEM_<wbr>ALLOC_<wbr>SIZE</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_ulong</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Max size of memory object allocation in bytes.
-        The minimum value is max(min(1024 × 1024 × 1024, 1/4<sup>th</sup>
-        of <code>CL_DEVICE_<wbr>GLOBAL_<wbr>MEM_<wbr>SIZE</code>), 32 × 1024 × 1024).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum size of a single memory object allocation in bytes.
+        The returned value must be no less than 32 MB.
+        If <code>CL_DEVICE_<wbr>GLOBAL_<wbr>MEM_<wbr>SIZE</code> is less than 4 GB, the returned value
+        must be no less than 1/4th of <code>CL_DEVICE_<wbr>GLOBAL_<wbr>MEM_<wbr>SIZE</code>, otherwise the
+        value reported must be no less than 1 GB.</p>
+<p class="tableblock">        Implementations should report the largest allocation size that the
+        device is capable of handling, rather than a conservative estimate, so
+        that applications can make effective use of available device memory.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>IMAGE_<wbr>SUPPORT</code></p></td>
@@ -1198,14 +1203,14 @@ if the <code>cl_khr_<wbr>image2d_<wbr>from_<wbr>buffer</code> extension is suppo
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_uint</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The maximum size of pipe packet in bytes.</p>
 <p class="tableblock">        Support for pipes is required for an OpenCL 2.0, 2.1, or 2.2 device.
-        The minimum value is 1024 bytes if the device supports pipes, and must be
+        The minimum value is 1 KB if the device supports pipes, and must be
         0 for devices that do not support pipes.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>MAX_<wbr>PARAMETER_<wbr>SIZE</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>size_t</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Max size in bytes of all arguments that can be passed to a kernel.</p>
-<p class="tableblock">        The minimum value is 1024.
+<p class="tableblock">        The minimum value is 1 KB.
         For this minimum value, only a maximum of 128 arguments can be
         passed to a kernel.
         For all other values, a maximum of 255 arguments can be passed
@@ -1215,17 +1220,17 @@ if the <code>cl_khr_<wbr>image2d_<wbr>from_<wbr>buffer</code> extension is suppo
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>MEM_<wbr>BASE_<wbr>ADDR_<wbr>ALIGN</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_uint</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Alignment requirement (in bits) for sub-buffer offsets.
-        The minimum value is the size (in bits) of the largest OpenCL
-        built-in data type supported by the device (long16 in FULL profile,
-        long16 or int16 in EMBEDDED profile).</p></td>
+        The minimum value is the size (in bits) of the largest OpenCL data
+        type supported by the device (<code>long16</code> for the full profile,
+        <code>long16</code> or <code>int16</code> for the embedded profile).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>MIN_<wbr>DATA_<wbr>TYPE_<wbr>ALIGN_<wbr>SIZE</code></p>
 <p class="tableblock"><a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_API.html#unified-spec" target="_blank" rel="noopener">deprecated by</a> version 1.2.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_uint</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The minimum value is the size (in bytes) of the largest OpenCL data
-        type supported by the device (<code>long16</code> in FULL profile, <code>long16</code> or
-        <code>int16</code> in EMBEDDED profile).</p></td>
+        type supported by the device (<code>long16</code> for the full profile,
+        <code>long16</code> or <code>int16</code> for the embedded profile).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>SINGLE_<wbr>FP_<wbr>CONFIG</code> <sup class="footnote" id="_footnote_native-rounding-modes">[<a id="_footnoteref_3" class="footnote" href="#_footnotedef_3" title="View footnote.">3</a>]</sup></p></td>
@@ -1362,7 +1367,7 @@ if the <code>cl_khr_<wbr>image2d_<wbr>from_<wbr>buffer</code> extension is suppo
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>LOCAL_<wbr>MEM_<wbr>SIZE</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_ulong</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Size of local memory region in bytes.
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum amount of local memory available to each work-group, in bytes.
         The minimum value is 32 KB.</p></td>
 </tr>
 <tr>
@@ -2351,6 +2356,18 @@ or <code>CL_DEVICE_<wbr>INTEGER_<wbr>DOT_<wbr>PRODUCT_<wbr>INPUT_<wbr>4x8BIT_<wb
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_version</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Returns the version of the C++ for OpenCL language supported by the
       device compiler.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>COOPERATIVE_<wbr>MATRIX_<wbr>POINTER_<wbr>ALIGNMENT_<wbr>KHR</code></p>
+<p class="tableblock">provided by the <code>cl_khr_cooperative_matrix</code> extension.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_uint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns the minimum pointer alignment in bytes required for cooperative matrix load/store operations.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_DEVICE_<wbr>COOPERATIVE_<wbr>MATRIX_<wbr>STRIDE_<wbr>MULTIPLE_<wbr>KHR</code></p>
+<p class="tableblock">provided by the <code>cl_khr_cooperative_matrix</code> extension.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cl_uint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Returns the size in bytes strides used in cooperative matrix load/store operations must be a multiple of.</p></td>
 </tr>
 </tbody>
 </table>

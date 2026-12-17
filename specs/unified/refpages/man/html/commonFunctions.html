@@ -959,8 +959,14 @@ return t * t * (3 - 2 * t);</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Results are undefined if <em>edge0</em> &gt;= <em>edge1</em> or if <em>x</em>, <em>edge0</em> or <em>edge1</em> is
-a NaN.</p>
+<p>Results are undefined if <em>edge0</em> &gt;= <em>edge1</em>, if <em>x</em>, <em>edge0</em> or <em>edge1</em> is a
+NaN, if <em>edge0</em> or <em>edge1</em> is infinite, or if <em>edge1</em> - <em>edge0</em> overflows the
+argument type (e.g., when <code>gentype</code> is <code>float</code>, the infinitely precise
+result of <em>edge1</em> - <em>edge0</em> exceeds <code>FLT_MAX</code>).
+Results are also undefined if the infinitely precise result of <em>edge1</em> -
+<em>edge0</em> is nonzero but rounds to zero or is flushed to zero.
+A result of 0.0 is allowed regardless of the applicable accuracy requirements if
+<em>x</em> - <em>edge0</em> is subnormal and flushed to zero where permitted.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -969,7 +975,7 @@ a NaN.</p>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The half-precision <strong>mix</strong> function can be implemented using
+The half-precision <strong>smoothstep</strong> function can be implemented using
 contractions such as <strong>mad</strong> or <strong>fma</strong>.
 </td>
 </tr>

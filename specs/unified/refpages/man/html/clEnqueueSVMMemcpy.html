@@ -811,19 +811,20 @@ cl_int clEnqueueSVMMemcpy(
 <div class="ulist">
 <ul>
 <li>
-<p><em>command_queue</em> refers to the host command-queue in which the read / write
-command will be queued.
-If either <em>dst_ptr</em> or <em>src_ptr</em> is allocated using <strong>clSVMAlloc</strong> then the
-OpenCL context allocated against must match that of <em>command_queue</em>.</p>
+<p><em>command_queue</em> refers to the host command-queue in which the memory copy
+command will be queued.</p>
 </li>
 <li>
 <p><em>blocking_copy</em> indicates if the copy operation is <em>blocking</em> or
-<em>non-blocking</em>.</p>
-</li>
-<li>
-<p>If <em>blocking_copy</em> is <code>CL_TRUE</code> i.e. the copy command is blocking,
-<strong>clEnqueueSVMMemcpy</strong> does not return until the buffer data has been copied
-into memory pointed to by <em>dst_ptr</em>.</p>
+<em>non-blocking</em>.
+If <em>blocking_copy</em> is <code>CL_TRUE</code>, the copy command is blocking, and
+<strong>clEnqueueSVMMemcpy</strong> will not return until the copy command is complete.
+Otherwise, if <em>blocking_copy</em> is <code>CL_FALSE</code>, the copy command is
+non-blocking, and <strong>clEnqueueSVMMemcpy</strong> may return before the copy command is
+complete.
+If the memory specified by <em>src_ptr</em>, <em>dst_ptr</em>, and <em>size</em> is accessed by
+the host or freed before the copy command is complete, behavior is
+undefined.</p>
 </li>
 <li>
 <p><em>size</em> is the size in bytes of data being copied.</p>
@@ -868,19 +869,9 @@ to an element of the <em>event_wait_list</em> array.</p>
 <h2 id="_description"><a class="anchor" href="#_description"></a>Description</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>If <em>blocking_copy</em> is <code>CL_FALSE</code> i.e. the copy command is non-blocking,
-<strong>clEnqueueSVMMemcpy</strong> queues a non-blocking copy command and returns.
-The contents of the buffer that <em>dst_ptr</em> points to cannot be used until the
-copy command has completed.
-The <em>event</em> argument returns an event object which can be used to query the
-execution status of the read command.
-When the copy command has completed, the contents of the buffer that
-<em>dst_ptr</em> points to can be used by the application.</p>
-</div>
-<div class="paragraph">
-<p>If the memory allocation(s) containing <em>dst_ptr</em> and/or <em>src_ptr</em> are
-allocated using <strong>clSVMAlloc</strong> and either is not allocated from the same
-context from which <em>command_queue</em> was created the behavior is undefined.</p>
+<p>If either <em>dst_ptr</em> or <em>src_ptr</em> were allocated using <strong>clSVMAlloc</strong>, and either
+were allocated from a different context then the context specified when
+<em>command_queue</em> was created, then behavior is undefined.</p>
 </div>
 <div class="paragraph">
 <p><strong>clEnqueueSVMMemcpy</strong> returns <code>CL_SUCCESS</code> if the function is executed
