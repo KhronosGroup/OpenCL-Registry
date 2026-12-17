@@ -879,7 +879,9 @@ The new buffer object returned has the shared memory as the underlying
 storage.
 Locations in the buffers underlying shared memory can be operated on using
 atomic operations to the devices level of support as defined in the memory
-model.</p>
+model.
+If <em>host_ptr</em> is a pointer offset into an SVM allocation, rather than the
+pointer returned by <strong>clSVMAlloc</strong>, then behavior is undefined.</p>
 </div>
 <table id="external-buffer-memory-properties-table" class="tableblock frame-all grid-all stretch">
 <caption class="title">Table 1. List of supported buffer creation properties</caption>
@@ -1176,19 +1178,22 @@ implementation on the host</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_MEM_<wbr>USE_<wbr>HOST_<wbr>PTR</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">This flag is valid only if host_ptr is not <code>NULL</code>.
+<td class="tableblock halign-left valign-top"><p class="tableblock">This flag is valid only if <em>host_ptr</em> is not <code>NULL</code>.
     If specified, it indicates that the application wants the OpenCL
-    implementation to use memory referenced by host_ptr as the storage bits
-    for the memory object.</p>
-<p class="tableblock">    The contents of the memory pointed to by host_ptr at the time of the
+    implementation to use memory referenced by <em>host_ptr</em> as the storage bits
+    for the memory object.
+    Behavior is undefined if the memory referenced by <em>host_ptr</em> is freed before
+    the memory object is destroyed, even if the memory was allocated using
+    <strong>clSVMAlloc</strong>.</p>
+<p class="tableblock">    The contents of the memory pointed to by <em>host_ptr</em> at the time of the
     <strong>clCreateBuffer</strong>, <strong>clCreateBufferWithProperties</strong>, <strong>clCreateImage</strong>,
     <strong>clCreateImageWithProperties</strong>, <strong>clCreateImage2D</strong>, or <strong>clCreateImage3D</strong>
     call define the initial contents of the memory object.</p>
 <p class="tableblock">    OpenCL implementations are allowed to cache the contents pointed
-    to by host_ptr in device memory.
+    to by <em>host_ptr</em> in device memory.
     This cached copy can be used when kernels are executed on a device.</p>
 <p class="tableblock">    The result of OpenCL commands that operate on multiple buffer objects
-    created with the same host_ptr or from overlapping host or SVM regions
+    created with the same <em>host_ptr</em> or from overlapping host or SVM regions
     is considered to be undefined.</p></td>
 </tr>
 <tr>
@@ -1199,11 +1204,11 @@ implementation on the host</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>CL_MEM_<wbr>COPY_<wbr>HOST_<wbr>PTR</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">This flag is valid only if host_ptr is not <code>NULL</code>.
+<td class="tableblock halign-left valign-top"><p class="tableblock">This flag is valid only if <em>host_ptr</em> is not <code>NULL</code>.
     If specified, it indicates that the application wants the OpenCL
     implementation to allocate memory for the memory object and copy the
-    data from memory referenced by host_ptr.
-    The implementation will copy the memory immediately and host_ptr is
+    data from memory referenced by <em>host_ptr</em>.
+    The implementation will copy the memory immediately and <em>host_ptr</em> is
     available for reuse by the application when the <strong>clCreateBuffer</strong>,
     <strong>clCreateBufferWithProperties</strong>, <strong>clCreateImage</strong>, <strong>clCreateImageWithProperties</strong>,
     <strong>clCreateImage2D</strong>, or <strong>clCreateImage3D</strong> operation returns.</p>

@@ -926,9 +926,9 @@ pre.rouge .gs {
 <h1>The OpenCL<sup>&#8482;</sup> C Specification</h1>
 <div class="details">
 <span id="author" class="author">Khronos<sup>&#174;</sup> OpenCL Working Group</span><br>
-<span id="revnumber">version v3.1.2,</span>
-<span id="revdate">Thu, 17 Sep 2026 12:00:00 +0000</span>
-<br><span id="revremark">from git branch: main commit: 219be24fc8947c68ee45b4d25b55a92b8f799f29</span>
+<span id="revnumber">version v3.1.3,</span>
+<span id="revdate">Thu, 17 Dec 2026 20:00:00 +0000</span>
+<br><span id="revremark">from git branch: main commit: 588c588cd9afd578feeaa5f1ad1cbaf36392e143</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -9563,8 +9563,14 @@ contractions such as <strong>mad</strong> or <strong>fma</strong>.
 </div>
 </div>
 <div class="paragraph">
-<p>Results are undefined if <em>edge0</em> &gt;= <em>edge1</em> or if <em>x</em>, <em>edge0</em> or <em>edge1</em> is
-a NaN.</p>
+<p>Results are undefined if <em>edge0</em> &gt;= <em>edge1</em>, if <em>x</em>, <em>edge0</em> or <em>edge1</em> is a
+NaN, if <em>edge0</em> or <em>edge1</em> is infinite, or if <em>edge1</em> - <em>edge0</em> overflows the
+argument type (e.g., when <code>gentype</code> is <code>float</code>, the infinitely precise
+result of <em>edge1</em> - <em>edge0</em> exceeds <code>FLT_MAX</code>).
+Results are also undefined if the infinitely precise result of <em>edge1</em> -
+<em>edge0</em> is nonzero but rounds to zero or is flushed to zero.
+A result of 0.0 is allowed regardless of the applicable accuracy requirements if
+<em>x</em> - <em>edge0</em> is subnormal and flushed to zero where permitted.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -9573,7 +9579,7 @@ a NaN.</p>
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-The half-precision <strong>mix</strong> function can be implemented using
+The half-precision <strong>smoothstep</strong> function can be implemented using
 contractions such as <strong>mad</strong> or <strong>fma</strong>.
 </td>
 </tr>
@@ -11370,9 +11376,10 @@ The following table lists the enumeration constants:</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_scope_work_item</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_scope_work_item</code> can only be used with <code>atomic_work_item_fence</code>
-      with flags set to <code>CLK_IMAGE_MEM_FENCE</code>.
-      <a href="#unified-spec">Requires</a> support for OpenCL C 2.0 or newer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#unified-spec">Requires</a> support for OpenCL C 2.0 or newer.
+      Behavior is undefined if <code>memory_scope_work_item</code> is used with an atomic
+      function other than <code>atomic_work_item_fence</code> or with memory flags other
+      than <code>CLK_IMAGE_MEM_FENCE</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_scope_sub_group</code></p></td>
@@ -18314,7 +18321,8 @@ is undefined.
 We use the generic type name <code>gentype</code> to indicate the built-in OpenCL C
 scalar or vector integer or floating-point data types or any user defined
 type built from these scalar and vector data types can be used as the type
-for the arguments to the pipe functions listed in <em>table 6.29</em>.</p>
+for the arguments to the pipe functions listed in the
+<a href="#table-pipe-functions">following table</a>.</p>
 </div>
 <table id="table-pipe-functions" class="tableblock frame-all grid-all stretch">
 <caption class="title">Table 51. Built-in Sub-Group Pipe Functions</caption>
@@ -24642,8 +24650,8 @@ other versions exists.</p>
 <li>
 <p><a id="opencl-device-queries"></a> &#8220;Device Queries&#8221; are defined in the
 <a href="#opencl-spec">OpenCL Specification</a> for <strong>clGetDeviceInfo</strong>, and the
-individual queries are defined in the &#8220;OpenCL Device Queries&#8221; table
-(4.3) of that Specification.</p>
+individual queries are defined in the &#8220;Device Queries&#8221; table of that
+Specification.</p>
 </li>
 <li>
 <p><a id="opencl-channel-order"></a> &#8220;Image Channel Order&#8221; is
@@ -24943,6 +24951,22 @@ The OpenCL Extension specification will be removed in a subsequent revision.</p>
 </li>
 <li>
 <p>Added an informative footnote about backslash characters in file names, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1600">#1600</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Changes from <strong>v3.1.2</strong> to <strong>v3.1.3</strong>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Clarified the usage of <code>memory_scope_work_item</code>, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1574">#1574</a>.</p>
+</li>
+<li>
+<p>Fixed a copy-paste error in the description of the half-precision <code>smoothstep</code> function, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1633">#1633</a>.</p>
+</li>
+<li>
+<p>Clarified additional cases where the results of the <code>smoothstep</code> function are undefined, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1648">#1648</a>.</p>
 </li>
 </ul>
 </div>

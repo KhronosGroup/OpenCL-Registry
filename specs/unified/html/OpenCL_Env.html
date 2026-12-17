@@ -891,9 +891,9 @@ pre.rouge .gs {
 <h1>The OpenCL<sup>&#8482;</sup> SPIR-V Environment Specification</h1>
 <div class="details">
 <span id="author" class="author">Khronos<sup>&#174;</sup> OpenCL Working Group</span><br>
-<span id="revnumber">version v3.1.2,</span>
-<span id="revdate">Thu, 17 Sep 2026 12:00:00 +0000</span>
-<br><span id="revremark">from git branch: main commit: 219be24fc8947c68ee45b4d25b55a92b8f799f29</span>
+<span id="revnumber">version v3.1.3,</span>
+<span id="revdate">Thu, 17 Dec 2026 20:00:00 +0000</span>
+<br><span id="revremark">from git branch: main commit: 588c588cd9afd578feeaa5f1ad1cbaf36392e143</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1694,6 +1694,16 @@ must have no signedness semantics.</p>
 </ul>
 </div>
 <div class="paragraph">
+<p>Additionally, when an <strong>OpTypePointer</strong> parameter points to an <strong>OpTypeStruct</strong>,
+<em>Storage Class</em> may be <strong>Function</strong>.
+When an <strong>OpTypePointer</strong> parameter points to an <strong>OpTypeStruct</strong> in the <strong>Function</strong>
+<em>Storage Class</em>, the parameter must have a <strong>FuncParamAttr</strong> decoration specifying the
+<strong>ByVal</strong> <em>Function Parameter Attribute</em>.
+For this special case, the kernel argument is set using the OpenCL host API by
+passing the content of the structure as the kernel argument data, not by passing
+a pointer to the structure.</p>
+</div>
+<div class="paragraph">
 <p>OpenCL kernel argument types must have a representation in the OpenCL host
 API.</p>
 </div>
@@ -1956,6 +1966,13 @@ table.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>OpTypeVector</strong> with <em>n</em> components of <strong>OpTypeFloat</strong> with <em>Width</em> equal to 64</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(none)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(none)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>s</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>OpTypePointer</strong> with <em>Storage Class</em> equal to <strong>UniformConstant</strong> and <em>Type</em>
+    equal to <strong>OpTypeArray</strong> of <strong>OpTypeInt</strong> with <em>Width</em> equal to 8</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top" colspan="4"><p class="tableblock">For devices supporting OpenCL 3.1 or newer:</p></td>
 </tr>
 <tr>
@@ -2127,9 +2144,6 @@ the following capabilities must also be supported:</p>
 </li>
 <li>
 <p><strong>SampledBuffer</strong></p>
-</li>
-<li>
-<p><strong>ImageBuffer</strong></p>
 </li>
 <li>
 <p><strong>ImageReadWrite</strong></p>
@@ -2413,6 +2427,16 @@ have a specified format.</p>
 <div class="paragraph">
 <p>For all image read and write instructions, if an optional <em>Image Operand</em> is
 present, then it must not include <strong>ConstOffset</strong>.</p>
+</div>
+<div class="paragraph">
+<p>For all <strong>OpVariable</strong> instructions:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>An <em>Initializer</em> must not be present if <em>Storage Class</em> is <strong>Workgroup</strong>.</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
 <p>For all <strong>Atomic Instructions</strong>:</p>
@@ -3572,6 +3596,111 @@ declare the following SPIR-V capabilities:</p>
 <li>
 <p>For each of the capabilities returned by the query <code>CL_DEVICE_SPIRV_CAPABILITIES_KHR</code>, it is valid to declare the SPIR-V capability in a SPIR-V module using <strong>OpCapability</strong>.
 Some capabilities may additionally require a specific SPIR-V version, or a SPIR-V extension to be declared via <strong>OpExtension</strong>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cl_khr_cooperative_matrix"><a class="anchor" href="#_cl_khr_cooperative_matrix"></a>5.2.30. <code>cl_khr_cooperative_matrix</code></h4>
+<div class="paragraph">
+<p>If the OpenCL environment supports the extension <code>cl_khr_cooperative_matrix</code>, then the environment must
+accept modules that declare use of the extension <code>SPV_KHR_cooperative_matrix</code> via <strong>OpExtension</strong>.</p>
+</div>
+<div class="paragraph">
+<p>If the OpenCL environment supports the extension <code>cl_khr_cooperative_matrix</code> and use of the SPIR-V extension <code>SPV_KHR_cooperative_matrix</code> is declared in the module via <strong>OpExtension</strong>, then the environment must accept modules that declare the following SPIR-V capability:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>CooperativeMatrixKHR</strong></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For <strong>OpTypeCooperativeMatrixKHR</strong>, the component type, number of rows and number
+of columns must match one of the supported combinations reported via the
+<strong>clGetDeviceCooperativeMatrixInfoKHR</strong> device query, otherwise
+the behavior of the program is undefined.</p>
+</div>
+<div class="paragraph">
+<p>For <strong>OpCooperativeMatrixMulAddKHR</strong>, the operands must match a supported
+<code>cl_device_<wbr>cooperative_<wbr>matrix_<wbr>variant_<wbr>khr</code> such that:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The type of <em>A</em> must have <em>Rows</em> match <code>cl_device_cooperative_matrix_variant_khr::m_size</code>,
+<em>Columns</em> match <code>cl_device_cooperative_matrix_variant_khr::k_size</code>, <em>Use</em> be <strong>MatrixAKHR</strong>,
+and <em>ComponentType</em> match <code>cl_device_cooperative_matrix_variant_khr::a_type</code>.</p>
+</li>
+<li>
+<p>The type of <em>B</em> must have <em>Rows</em> match <code>cl_device_cooperative_matrix_variant_khr::k_size</code>,
+<em>Columns</em> match <code>cl_device_cooperative_matrix_variant_khr::n_size</code>, <em>Use</em> be <strong>MatrixBKHR</strong>,
+and <em>ComponentType</em> match <code>cl_device_cooperative_matrix_variant_khr::b_type</code>.</p>
+</li>
+<li>
+<p>The type of <em>C</em> must have <em>Rows</em> match <code>cl_device_cooperative_matrix_variant_khr::m_size</code>,
+<em>Columns</em> match <code>cl_device_cooperative_matrix_variant_khr::n_size</code>, <em>Use</em> be <strong>MatrixAccumulatorKHR</strong>,
+and <em>ComponentType</em> match <code>cl_device_cooperative_matrix_variant_khr::c_type</code>.</p>
+</li>
+<li>
+<p>The type of <em>Result</em> must have <em>Rows</em> match <code>cl_device_cooperative_matrix_variant_khr::m_size</code>,
+<em>Columns</em> match <code>cl_device_cooperative_matrix_variant_khr::n_size</code>, <em>Use</em> be <strong>MatrixAccumulatorKHR</strong>,
+and <em>ComponentType</em> match <code>cl_device_cooperative_matrix_variant_khr::result_type</code>.</p>
+</li>
+<li>
+<p>If and only if <code>cl_device_cooperative_matrix_variant_khr::a_type</code> is a signed
+integer type, <strong>MatrixASignedComponents</strong> must be used.</p>
+</li>
+<li>
+<p>If and only if <code>cl_device_cooperative_matrix_variant_khr::b_type</code> is a signed
+integer type, <strong>MatrixBSignedComponents</strong> must be used.</p>
+</li>
+<li>
+<p>If and only if <code>cl_device_cooperative_matrix_variant_khr::c_type</code> is a signed
+integer type, <strong>MatrixCSignedComponents</strong> must be used.</p>
+</li>
+<li>
+<p>If and only if <code>cl_device_cooperative_matrix_variant_khr::result_type</code> is a signed
+integer type, <strong>MatrixResultSignedComponents</strong> must be used.</p>
+</li>
+<li>
+<p>If and only if <code>cl_device_cooperative_matrix_variant_khr::saturating_accumulation</code>
+is <code>CL_TRUE</code>, <strong>SaturatingAccumulationKHR</strong> must be used.</p>
+</li>
+<li>
+<p>If and only if <code>cl_device_cooperative_matrix_variant_khr::saturating_accumulation</code>
+is <code>CL_FALSE</code>, <strong>SaturatingAccumulationKHR</strong> must not be used.</p>
+</li>
+<li>
+<p>The scope of all cooperative matrix operands must be <strong>Subgroup</strong>.</p>
+</li>
+<li>
+<p>Behavior is undefined if <strong>OpCooperativeMatrixLoadKHR</strong>,
+<strong>OpCooperativeMatrixStoreKHR</strong>, or <strong>OpCooperativeMatrixMulAddKHR</strong> acting on
+cooperative matrix objects with <strong>Subgroup</strong> scope are dynamically executed
+by a kernel that does not use full subgroups.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For <strong>OpCooperativeMatrixLoadKHR</strong> or <strong>OpCooperativeMatrixStoreKHR</strong>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the <em>Storage Class</em> of the <em>Pointer</em> operand must be limited to <strong>Workgroup</strong> or
+<strong>CrossWorkgroup</strong>.</p>
+</li>
+<li>
+<p><em>Pointer</em> must be aligned to at least the larger of the size of the elements
+of the matrix or <code>CL_DEVICE_<wbr>COOPERATIVE_<wbr>MATRIX_<wbr>POINTER_<wbr>ALIGNMENT_<wbr>KHR</code> for the
+device.</p>
+</li>
+<li>
+<p><em>Stride</em> must be a multiple of the larger of the size of the elements of the
+matrix or <code>CL_DEVICE_<wbr>COOPERATIVE_<wbr>MATRIX_<wbr>STRIDE_<wbr>MULTIPLE_<wbr>KHR</code>, divided by the
+size of the type pointed to by <em>Pointer</em>.</p>
 </li>
 </ul>
 </div>
@@ -9055,6 +9184,35 @@ versions are summarized below.</p>
 </li>
 <li>
 <p>Added a missing restriction when reading from an integer image with a sampler, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1594">#1594</a>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Changes from <strong>v3.1.2</strong> to <strong>v3.1.3</strong>:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Removed the requirement to support the <strong>ImageBuffer</strong> capability, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1616">#1616</a>.</p>
+</li>
+<li>
+<p>Documented the required SPIR-V type for the operand corresponding to the <code>printf</code> <strong>s</strong> conversion specifier, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1629">#1629</a>.</p>
+</li>
+<li>
+<p>Allowed struct kernel arguments to be passed as <strong>OpTypePointer</strong> parameters in the <strong>Function</strong> storage class, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1631">#1631</a>.</p>
+</li>
+<li>
+<p>Added a validation rule that <strong>OpVariable</strong> instructions in the <strong>Workgroup</strong> storage class must not have an initializer, see <a href="https://github.com/KhronosGroup/OpenCL-Docs/pull/1638">#1638</a>.</p>
+</li>
+<li>
+<p>Added new extension:</p>
+<div class="ulist">
+<ul>
+<li>
+<p><code>cl_khr_<wbr>cooperative_<wbr>matrix</code></p>
+</li>
+</ul>
+</div>
 </li>
 </ul>
 </div>

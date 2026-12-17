@@ -814,10 +814,7 @@ cl_int clEnqueueSVMUnmap(
 </li>
 <li>
 <p><em>svm_ptr</em> is a pointer that was specified in a previous call to
-<strong>clEnqueueSVMMap</strong>.
-If <em>svm_ptr</em> is allocated using <strong>clSVMAlloc</strong> then it must be allocated from
-the same context from which <em>command_queue</em> was created.
-Otherwise the behavior is undefined.</p>
+<strong>clEnqueueSVMMap</strong>.</p>
 </li>
 <li>
 <p><em>event_wait_list</em> and <em>num_events_in_wait_list</em> specify events that need to
@@ -850,6 +847,16 @@ to an element of the <em>event_wait_list</em> array.</p>
 <div class="sect1">
 <h2 id="_description"><a class="anchor" href="#_description"></a>Description</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>If <em>svm_ptr</em> was allocated using <strong>clSVMAlloc</strong>, and it was allocated from a
+different context than the context specified when <em>command_queue</em> was created,
+then behavior is undefined.</p>
+</div>
+<div class="paragraph">
+<p>If <em>svm_ptr</em> was not allocated using <strong>clSVMAlloc</strong>, and the device associated
+with <em>command_queue</em> does not support fine-grain system SVM, then behavior is
+undefined.</p>
+</div>
 <div class="paragraph">
 <p><strong>clEnqueueSVMMap</strong> and <strong>clEnqueueSVMUnmap</strong> act as synchronization points for
 the region of the SVM buffer specified in these calls.</p>

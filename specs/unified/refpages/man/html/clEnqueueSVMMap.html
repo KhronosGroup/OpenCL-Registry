@@ -824,10 +824,7 @@ cl_int clEnqueueSVMMap(
 </li>
 <li>
 <p><em>svm_ptr</em> and <em>size</em> are a pointer to a memory region and size in bytes that
-will be updated by the host.
-If <em>svm_ptr</em> is allocated using <strong>clSVMAlloc</strong> then it must be allocated from
-the same context from which <em>command_queue</em> was created.
-Otherwise the behavior is undefined.</p>
+will be updated by the host.</p>
 </li>
 <li>
 <p><em>event_wait_list</em> and <em>num_events_in_wait_list</em> specify events that need to
@@ -861,6 +858,16 @@ to an element of the <em>event_wait_list</em> array.</p>
 <h2 id="_description"><a class="anchor" href="#_description"></a>Description</h2>
 <div class="sectionbody">
 <div class="paragraph">
+<p>If <em>svm_ptr</em> was allocated using <strong>clSVMAlloc</strong>, and it was allocated from a
+different context than the context specified when <em>command_queue</em> was created,
+then behavior is undefined.</p>
+</div>
+<div class="paragraph">
+<p>If <em>svm_ptr</em> was not allocated using <strong>clSVMAlloc</strong>, and the device associated
+with <em>command_queue</em> does not support fine-grain system SVM, then behavior is
+undefined.</p>
+</div>
+<div class="paragraph">
 <p>If <em>blocking_map</em> is <code>CL_TRUE</code>, <strong>clEnqueueSVMMap</strong> does not return until the
 application can access the contents of the SVM region specified by <em>svm_ptr</em>
 and <em>size</em> on the host.</p>
@@ -873,10 +880,6 @@ The <em>event</em> argument returns an event object which can be used to query t
 execution status of the map command.
 When the map command is completed, the application can access the contents
 of the region specified by <em>svm_ptr</em> and <em>size</em>.</p>
-</div>
-<div class="paragraph">
-<p>Note that since we are enqueuing a command with a SVM buffer, the region is
-already mapped in the host address space.</p>
 </div>
 <div class="paragraph">
 <p><strong>clEnqueueSVMMap</strong> returns <code>CL_SUCCESS</code> if the function is executed

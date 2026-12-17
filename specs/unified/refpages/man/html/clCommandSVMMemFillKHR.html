@@ -836,27 +836,20 @@ corresponding desired value. The list is terminated with 0. The
 supported properties may be defined by layered extensions in future.</p>
 </li>
 <li>
-<p><em>svm_ptr</em> is a pointer to a (if the device supports system SVM)
-or SVM memory region that will be filled with <em>pattern</em>.
-It must be aligned to <em>pattern_size</em> bytes.
-If <em>svm_ptr</em> is allocated using <strong>clSVMAlloc</strong>, then it must be allocated
-from the same context from which <em>command_queue</em> was created.
-Otherwise the behavior is undefined.</p>
+<p><em>svm_ptr</em> is a pointer to a memory region that will be filled with
+<em>pattern</em>.
+It must be aligned to <em>pattern_size</em> bytes.</p>
 </li>
 <li>
-<p><em>pattern</em> is a pointer to the data pattern of size <em>pattern_size</em> in
-bytes.
-<em>pattern</em> will be used to fill a region in <em>buffer</em> starting at
-<em>svm_ptr</em> and is <em>size</em> bytes in size.
-The data pattern must be a scalar or vector integer or floating-point
-data type supported by OpenCL.
-For example, if the region pointed to by <em>svm_ptr</em> is to be filled with
-a pattern of <code>float4</code> values, then <em>pattern</em> will be a pointer to a
-<code>cl_float4</code> value and <em>pattern_size</em> will be <code>sizeof(cl_float4)</code>.
-The maximum value of <em>pattern_size</em> is the size of the largest integer
-or floating-point vector data type supported by the OpenCL device.
+<p><em>pattern</em> is a pointer to the data pattern of size <em>pattern_size</em> in bytes.
+<em>pattern</em> will be used to fill a memory region starting at <em>svm_ptr</em> that is
+<em>size</em> bytes in size.
+<em>pattern_size</em> must be a power of two and the maximum value of
+<em>pattern_size</em> is the size of the largest integer or floating-point vector
+data type supported by the OpenCL device.
 The memory associated with <em>pattern</em> can be reused or freed after the
-function returns.</p>
+function returns.
+Behavior is undefined if <em>pattern</em> is allocated using <strong>clSVMAlloc</strong>.</p>
 </li>
 <li>
 <p><em>size</em> is the size in bytes of region being filled starting with
@@ -902,6 +895,11 @@ This parameter is unused, and <strong>must</strong> be <code>NULL</code>.</p>
 <div class="sect1">
 <h2 id="_description"><a class="anchor" href="#_description"></a>Description</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>If <em>svm_ptr</em> was allocated using <strong>clSVMAlloc</strong>, and it was allocated from a
+different context than the context specified when <em>command_buffer</em> was created,
+then behavior is undefined.</p>
+</div>
 <div class="paragraph">
 <p><strong>clCommandSVMMemFillKHR</strong> returns <code>CL_SUCCESS</code> if the function is executed
 successfully. Otherwise, it returns the errors defined by

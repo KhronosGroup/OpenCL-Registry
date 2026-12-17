@@ -813,33 +813,23 @@ cl_int clEnqueueSVMMemFill(
 <ul>
 <li>
 <p><em>command_queue</em> refers to the host command-queue in which the fill command
-will be queued.
-The OpenCL context associated with <em>command_queue</em> and SVM pointer referred
-to by <em>svm_ptr</em> must be the same.</p>
+will be queued.</p>
 </li>
 <li>
-<p><em>svm_ptr</em> is a pointer to a memory region that will be filled with
-<em>pattern</em>.
-It must be aligned to <em>pattern_size</em> bytes.
-If <em>svm_ptr</em> is allocated using <strong>clSVMAlloc</strong> then it must be allocated from
-the same context from which <em>command_queue</em> was created.
-Otherwise the behavior is undefined.</p>
+<p><em>svm_ptr</em> is a pointer to a memory region of <em>size</em> bytes that will be
+filled with <em>pattern</em>.
+<em>svm_ptr</em> must be aligned to <em>pattern_size</em> bytes.
+If the memory specified by <em>svm_ptr</em> and <em>size</em> is accessed by the host or
+freed before the fill command is complete, behavior is undefined.</p>
 </li>
 <li>
 <p><em>pattern</em> is a pointer to the data pattern of size <em>pattern_size</em> in bytes.
-<em>pattern</em> will be used to fill a region in <em>buffer</em> starting at <em>svm_ptr</em>
-and is <em>size</em> bytes in size.
-The data pattern must be a scalar or vector integer or floating-point data
-type supported by OpenCL as described in <a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_API.html#scalar-data-types" target="_blank" rel="noopener">Shared
-Application Scalar Data Types</a> and <a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_API.html#vector-data-types" target="_blank" rel="noopener">Supported
-Application Vector Data Types</a>.
-For example, if region pointed to by <em>svm_ptr</em> is to be filled with a
-pattern of float4 values, then <em>pattern</em> will be a pointer to a cl_float4
-value and <em>pattern_size</em> will be <code>sizeof(cl_float4)</code>.
-The maximum value of <em>pattern_size</em> is the size of the largest integer or
-floating-point vector data type supported by the OpenCL device.
+<em>pattern_size</em> must be a power of two and the maximum value of
+<em>pattern_size</em> is the size of the largest integer or floating-point vector
+data type supported by the OpenCL device.
 The memory associated with <em>pattern</em> can be reused or freed after the
-function returns.</p>
+function returns.
+Behavior is undefined if <em>pattern</em> is allocated using <strong>clSVMAlloc</strong>.</p>
 </li>
 <li>
 <p><em>size</em> is the size in bytes of region being filled starting with <em>svm_ptr</em>
@@ -876,6 +866,16 @@ to an element of the <em>event_wait_list</em> array.</p>
 <div class="sect1">
 <h2 id="_description"><a class="anchor" href="#_description"></a>Description</h2>
 <div class="sectionbody">
+<div class="paragraph">
+<p>If <em>svm_ptr</em> was allocated using <strong>clSVMAlloc</strong>, and it was allocated from a
+different context than the context specified when <em>command_queue</em> was created,
+then behavior is undefined.</p>
+</div>
+<div class="paragraph">
+<p>If <em>svm_ptr</em> was not allocated using <strong>clSVMAlloc</strong>, and the device associated
+with <em>command_queue</em> does not support fine-grain system SVM, then behavior is
+undefined.</p>
+</div>
 <div class="paragraph">
 <p><strong>clEnqueueSVMMemFill</strong> returns <code>CL_SUCCESS</code> if the function is executed
 successfully.

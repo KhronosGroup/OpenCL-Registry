@@ -795,9 +795,10 @@ The following table lists the enumeration constants:</p>
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_scope_work_item</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_scope_work_item</code> can only be used with <code>atomic_work_item_fence</code>
-      with flags set to <code>CLK_IMAGE_MEM_FENCE</code>.
-      <a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_C.html#unified-spec" target="_blank" rel="noopener">Requires</a> support for OpenCL C 2.0 or newer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_C.html#unified-spec" target="_blank" rel="noopener">Requires</a> support for OpenCL C 2.0 or newer.
+      Behavior is undefined if <code>memory_scope_work_item</code> is used with an atomic
+      function other than <code>atomic_work_item_fence</code> or with memory flags other
+      than <code>CLK_IMAGE_MEM_FENCE</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>memory_scope_sub_group</code></p></td>

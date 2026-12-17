@@ -767,7 +767,7 @@ li > p > a[id^="VUID-"].link:hover { color: black; }
 <h1>clEnqueueMigrateMemObjects(3) Manual Page</h1>
 <h2 id="_name">Name</h2>
 <div class="sectionbody">
-<p>clEnqueueMigrateMemObjects - Enqueues a command to indicate which device a set of memory objects should be associated with.</p>
+<p>clEnqueueMigrateMemObjects - Enqueues a command to migrate a set of memory objects to the host or a device.</p>
 </div>
 </div>
 <div id="content">
@@ -775,8 +775,8 @@ li > p > a[id^="VUID-"].link:hover { color: black; }
 <h2 id="_c_specification"><a class="anchor" href="#_c_specification"></a>C Specification</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>To enqueue a command to indicate which device a set of memory objects should
-be associated with, call the function</p>
+<p>To enqueue a command to migrate a set of memory objects to the host or a device,
+call the function</p>
 </div>
 <div id="clEnqueueMigrateMemObjects" class="listingblock">
 <div class="content">
@@ -813,8 +813,7 @@ cl_int clEnqueueMigrateMemObjects(
 <li>
 <p><em>command_queue</em> is a valid host command-queue.
 The specified set of memory objects in <em>mem_objects</em> will be migrated to the
-OpenCL device associated with <em>command_queue</em> or to the host if the
-<code>CL_MIGRATE_<wbr>MEM_<wbr>OBJECT_<wbr>HOST</code> has been specified.</p>
+OpenCL device associated with <em>command_queue</em> depending on _flags.</p>
 </li>
 <li>
 <p><em>num_mem_objects</em> is the number of memory objects specified in
@@ -900,7 +899,7 @@ another upcoming command.
 This also permits an application to overlap the placement of memory objects
 with other unrelated operations before these memory objects are needed
 potentially hiding transfer latencies.
-Once the event, returned from <strong>clEnqueueMigrateMemObjects</strong>, has been marked
+Once the event returned from <strong>clEnqueueMigrateMemObjects</strong> is
 <code>CL_COMPLETE</code> the memory objects specified in <em>mem_objects</em> have been
 successfully migrated to the device associated with <em>command_queue</em>.
 The migrated memory object shall remain resident on the device until another
@@ -911,12 +910,6 @@ command is enqueued that either implicitly or explicitly migrates it away.</p>
 placement of a memory object, after creation, possibly avoiding the initial
 overhead of instantiating the object on the first enqueued command to use
 it.</p>
-</div>
-<div class="paragraph">
-<p>The user is responsible for managing the event dependencies, associated with
-this command, in order to avoid overlapping access to memory objects.
-Improperly specified event dependencies passed to
-<strong>clEnqueueMigrateMemObjects</strong> could result in undefined results.</p>
 </div>
 <div class="paragraph">
 <p><strong>clEnqueueMigrateMemObjects</strong> returns <code>CL_SUCCESS</code> if the function is executed

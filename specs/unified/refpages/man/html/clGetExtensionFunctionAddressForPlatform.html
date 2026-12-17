@@ -807,6 +807,34 @@ void* clGetExtensionFunctionAddress(
     const char* func_name);</code></pre>
 </div>
 </div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<strong>clGetExtensionFunctionAddress</strong> is <a href="https://www.khronos.org/registry/OpenCL/specs/unified/html/OpenCL_API.html#unified-spec" target="_blank" rel="noopener">deprecated by</a> version 1.2.
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_parameters"><a class="anchor" href="#_parameters"></a>Parameters</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><em>platform</em> is a platform returned by <strong>clGetPlatformIDs</strong> or can be <code>NULL</code>.
+If <em>platform</em> is <code>NULL</code>, the behavior is implementation-defined.</p>
+</li>
+<li>
+<p><em>func_name</em> is the name of an extension API entry point</p>
+</li>
+</ul>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -832,7 +860,7 @@ platform or device.</p>
 <div class="paragraph">
 <p>Since there is no way to qualify the <strong>clGetExtensionFunctionAddressForPlatform</strong>
 query with a device, the function pointer returned must work for all
-implementations of and extension on different devices for a platform.
+implementations of the extension on different devices for a platform.
 The behavior of calling a device extension function on a device not
 supporting that extension is undefined.</p>
 </div>
